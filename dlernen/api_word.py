@@ -228,8 +228,7 @@ def update_word(word_id):
 
     # checks:
     # word_id exists
-    # attrvalue ids exist and belong to the word
-    # attribute ids are defined for the word
+    # attrvalue ids exist and are defined for the word
     # attribute ids being written/deleted are disjoint.
     # we aren't trying to write more than one value for the same attribute
     #
