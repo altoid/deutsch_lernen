@@ -277,7 +277,7 @@ def status():
     if APPSTATE.tags:
         tag_string = ' '.join(sorted(APPSTATE.tags))
 
-    print(f"{'Posting Scores':>{format_width}}: %s" % "YES" if APPSTATE.post_scores else "NO")
+    print(f"{'Posting Scores':>{format_width}}: %s" % ("YES" if APPSTATE.post_scores else "NO"))
     print(f"{'Tags':>{format_width}}: %s" % tag_string)
     print(f"{'Selector':>{format_width}}: %s" % APPSTATE.selector)
 
