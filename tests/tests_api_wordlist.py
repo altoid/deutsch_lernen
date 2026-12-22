@@ -7,6 +7,7 @@ import string
 from pprint import pprint
 from dlernen.api_wordlist import UNTAGGED
 
+
 def cleanupWordID(client, word_id):
     client.delete(url_for('api_word.delete_word', word_id=word_id))
 
