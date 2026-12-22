@@ -336,8 +336,8 @@ WORDLIST_TAG_PAYLOAD_SCHEMA = {
     "$schema": jsonschema.Draft202012Validator.META_SCHEMA["$id"],
     "title": "Payload for add/delete tags",
     "description": """
-    payload for adding/deleting multiple tags for a word in a wordlist.  word_id and
-    wordlist_id must be in the url; they aren't here.
+    payload for adding/deleting multiple tags for a word in a wordlist.
+    wordlist_id must be in the url; it isn't here.
     """,
     "type": "array",
     "minItems": 0,

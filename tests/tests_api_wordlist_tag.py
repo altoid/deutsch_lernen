@@ -399,7 +399,11 @@ class TestAPIWordlistTag(unittest.TestCase):
     def tearDownClass(cls):
         cls.app_context.pop()
 
-    # the setup for this class creates a list with just a name.
+    # the setup for this class does the following:
+    #
+    # - create a named wordlist
+    # - create three words and add them to the list
+    #
     def setUp(self):
         self.list_name = "%s_%s" % (self.id(), ''.join(random.choices(string.ascii_lowercase, k=20)))
         add_payload = {
@@ -410,12 +414,6 @@ class TestAPIWordlistTag(unittest.TestCase):
         obj = json.loads(r.data)
         self.wordlist_id = obj['wordlist_id']
         self.addCleanup(cleanupWordlistID, self.client, self.wordlist_id)
-
-        # create three words, add them to the list, and tag them as follows:
-        #
-        # word1:  (no tags)
-        # word2:  tag1 tag2
-        # word3:  tag1
 
         self.word1 = "word1_" + ''.join(random.choices(string.ascii_lowercase, k=10))
         self.word2 = "word2_" + ''.join(random.choices(string.ascii_lowercase, k=10))
