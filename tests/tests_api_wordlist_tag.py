@@ -507,7 +507,7 @@ class TestAPIWordlistTag(unittest.TestCase):
         self.assertEqual(200, r.status_code)
         obj = json.loads(r.data)
 
-        control = []
+        control = ['']
 
         self.assertCountEqual(control, obj['tags'])
 
@@ -530,7 +530,7 @@ class TestAPIWordlistTag(unittest.TestCase):
         self.assertEqual(200, r.status_code)
         obj = json.loads(r.data)
 
-        control = []
+        control = ['']
 
         self.assertCountEqual(control, obj['tags'])
 
@@ -653,6 +653,18 @@ class TestAPIWordlistTagStandardList(unittest.TestCase):
                                      wordlist_id=self.wordlist_id),
                              json=payload)
         self.assertEqual(400, r.status_code)
+
+    def test_get_all_tags(self):
+        r = self.client.get(url_for('api_wordlist_tag.get_all_tags',
+                                     wordlist_id=self.wordlist_id))
+        self.assertEqual(200, r.status_code)
+
+        obj = json.loads(r.data)
+
+        control_result = ['', 'tag1', 'tag2']
+        test_result = obj['tags']
+
+        self.assertCountEqual(control_result, test_result)
 
     # test cases:
     #
@@ -811,7 +823,8 @@ class TestAPIWordlistTagStandardList(unittest.TestCase):
         self.assertEqual(200, r.status_code)
         obj = json.loads(r.data)
 
-        self.assertEqual(0, len(obj['tags']))
+        self.assertEqual(1, len(obj['tags']))
+        self.assertEqual('', obj['tags'][0])
 
     # 8. DELETE /api/wordlist/tag/<int:wordlist_id>/<int:word_id>?tag=tag   # should delete only specific tags
     def test8(self):

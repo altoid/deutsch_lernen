@@ -12,12 +12,14 @@ import requests
 
 # view functions for tags and word/tag linkages in wordlists
 
-bp = Blueprint('api_wordlist_tag', __name__, url_prefix='/api/wordlist/tags')
+bp = Blueprint('api_wordlist_tag', __name__, url_prefix='/api/wordlist/tag')
 
 
 @bp.route('/<int:wordlist_id>/<int:word_id>', methods=['GET'])
 def get_tags(wordlist_id, word_id):
     # get all the tags affixed to this word id in this wordlist.
+    #
+    # NB:  if a word has no tags, then we will return '' as the tag.
 
     # perform the following checks, in this order:
     #
@@ -75,9 +77,12 @@ def get_tags(wordlist_id, word_id):
 @js_validate_result(WORD_TAG_RESPONSE_SCHEMA)
 def __get_all_tags(cursor, wordlist_id):
     sql = """
-    select distinct tag from tag
-    where wordlist_id=%(wordlist_id)s
-    order by tag
+    select distinct ifnull(tag.tag, '') tag
+    from wordlist_word ww
+    left join tag on
+    ww.wordlist_id = tag.wordlist_id
+    and ww.word_id = tag.word_id
+    where ww.wordlist_id = %(wordlist_id)s
     """
 
     cursor.execute(sql, {
@@ -98,6 +103,8 @@ def get_all_tags(wordlist_id):
     # get all the tags across all the words in the wordlist.
     # the response will not indicate with tags go with which word.  it contains just the wordlist id and
     # the list of tags.
+
+    # if any word in the wordlist is untagged, then we will get '' in the list of tags.
 
     # perform the following checks:
     #

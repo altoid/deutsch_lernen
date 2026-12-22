@@ -4,8 +4,8 @@ from dlernen.dlernen_json_schema import ARRAY_WORD_RESPONSE_SCHEMA, \
     WORD_TAG_RESPONSE_SCHEMA, \
     ARRAY_WORDLIST_METADATA_RESPONSE_SCHEMA
 
-
 # no view functions here, just utilities needed by more than one blueprint.
+
 
 def placeholder_string(itr):
     return ','.join(['%s'] * len(itr))
@@ -20,8 +20,12 @@ def get_tags(cursor, wordlist_id, word_id):
     }
 
     sql = """
-    select tag from tag
-    where wordlist_id=%(wordlist_id)s and word_id=%(word_id)s
+    select distinct ifnull(tag.tag, '') tag
+    from wordlist_word ww
+    left join tag on
+    ww.wordlist_id = tag.wordlist_id
+    and ww.word_id = tag.word_id
+    where ww.wordlist_id=%(wordlist_id)s and ww.word_id=%(word_id)s
     """
 
     cursor.execute(sql, {
@@ -29,7 +33,6 @@ def get_tags(cursor, wordlist_id, word_id):
         "word_id": word_id
     })
     rows = cursor.fetchall()
-
     result['tags'] = [x['tag'] for x in rows]
 
     return result
