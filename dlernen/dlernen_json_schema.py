@@ -799,6 +799,9 @@ WORD_TAG_RESPONSE_SCHEMA = {
             "type": "integer",
         },
         "tags": {
+            # in the WORD_TAG_PAYLOAD_SCHEMA, we require the tags to adhere to WORD_PATTERN.  we don't do that here,
+            # which allows returned tags to be empty strings.  that's okay, because we will return '' here in a
+            # singleton array if a word has no tag.
             "type": "array",
             "items": {
                 "type": "string"
