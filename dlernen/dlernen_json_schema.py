@@ -354,6 +354,7 @@ WORDLIST_TAG_PAYLOAD_SCHEMA = {
             },
             "tags": {
                 "type": "array",
+                "minItems": 0,
                 "items": {
                     "type": "string",
                     "pattern": WORD_PATTERN

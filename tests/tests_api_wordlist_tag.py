@@ -468,7 +468,7 @@ class TestAPIWordlistTag(unittest.TestCase):
                              json=payload)
         self.assertEqual(400, r.status_code)
 
-    def test1(self):
+    def test_basic(self):
         payload = [
             {
                 'word_id': self.word1_id,
@@ -488,6 +488,49 @@ class TestAPIWordlistTag(unittest.TestCase):
         obj = json.loads(r.data)
 
         control = ['tag1', 'tag2']
+
+        self.assertCountEqual(control, obj['tags'])
+
+    def test_empty_payload(self):
+        payload = [
+        ]
+
+        r = self.client.post(url_for('api_wordlist_tag.add_tags',
+                                     wordlist_id=self.wordlist_id),
+                             json=payload)
+        self.assertEqual(201, r.status_code)
+
+        # verify add_tags operation
+        r = self.client.get(url_for('api_wordlist_tag.get_tags',
+                                    word_id=self.word1_id,
+                                    wordlist_id=self.wordlist_id))
+        self.assertEqual(200, r.status_code)
+        obj = json.loads(r.data)
+
+        control = []
+
+        self.assertCountEqual(control, obj['tags'])
+
+    def test_empty_tags(self):
+        payload = [
+            {
+                'word_id': self.word1_id,
+                'tags': []
+            }
+        ]
+        r = self.client.post(url_for('api_wordlist_tag.add_tags',
+                                     wordlist_id=self.wordlist_id),
+                             json=payload)
+        self.assertEqual(201, r.status_code)
+
+        # verify add_tags operation
+        r = self.client.get(url_for('api_wordlist_tag.get_tags',
+                                    word_id=self.word1_id,
+                                    wordlist_id=self.wordlist_id))
+        self.assertEqual(200, r.status_code)
+        obj = json.loads(r.data)
+
+        control = []
 
         self.assertCountEqual(control, obj['tags'])
 

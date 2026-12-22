@@ -2418,6 +2418,12 @@ class Test_WORDLIST_TAG_PAYLOAD_SCHEMA(unittest.TestCase):
     invalid_docs = [
         [
             {
+                "word_id": 3,
+                "tags": None
+            },
+        ],
+        [
+            {
                 # "word_id": 4,
                 "tags": []
             },
