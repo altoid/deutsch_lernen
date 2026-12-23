@@ -881,6 +881,11 @@ WORDLIST_RESPONSE_SCHEMA = {
     - all the words.
     note that we do not return the sqlcode if the list is a smart list.  we return the words fetched
     by the sql code.  which is the point of a smart list.
+    
+    when the list is a standard list, the tags[] for each word will be nonempty.  if the word is untagged, 
+    then the tags[] will have the empty string as its sole element.
+    
+    when the list is a smart list, the tags[] for each word will be empty.
     """,
     "type": "object",
     "required": [
