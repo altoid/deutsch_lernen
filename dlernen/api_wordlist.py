@@ -488,18 +488,9 @@ def get_word_ids_from_wordlists():
             if not wordlist_ids or len(wordlist_ids) != 1:
                 return "need exactly one wordlist id when searching by tags", 400
 
-            sql = """
-            select distinct word_id
-            from tag
-            where wordlist_id = %%s
-            and tag in (%(arglist)s)
-            """ % {'arglist': common.placeholder_string(tags)}
+            wordlist_object = __get_wordlist(wordlist_ids[0], cursor, tags)
 
-            args = [wordlist_ids[0]] + tags
-            cursor.execute(sql, args)
-
-            rows = cursor.fetchall()
-            return {'word_ids': [x['word_id'] for x in rows]}
+            return {'word_ids': [x['word_id'] for x in wordlist_object['words']]}
 
         if wordlist_ids:
             word_ids = common.get_word_ids_from_wordlists(cursor, wordlist_ids)

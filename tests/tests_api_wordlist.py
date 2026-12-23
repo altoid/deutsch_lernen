@@ -828,6 +828,51 @@ class TestAPIWordlistGetWordIDs(unittest.TestCase):
         test = obj['word_ids']
         self.assertCountEqual(control, test)
 
+    def test2_1(self):
+        # in list 1, tag one word, then fetch the word without the tag.  verify correctness of result.
+        payload = [
+            {
+                'word_id': self.word1_id,
+                'tags': ['tag1']
+            }
+        ]
+        r = self.client.post(url_for('api_wordlist_tag.add_tags',
+                                     wordlist_id=self.wordlist1_id),
+                             json=payload)
+        self.assertEqual(201, r.status_code)
+
+        r = self.client.get(url_for('api_wordlist.get_word_ids_from_wordlists',
+                                    wordlist_id=[self.wordlist1_id],
+                                    tag=['']))
+        self.assertEqual(200, r.status_code)
+        obj = json.loads(r.data)
+
+        control = [self.word2_id]
+        test = obj['word_ids']
+        self.assertCountEqual(control, test)
+
+    def test2_2(self):
+        # in list 1, tag one word, then fetch all words in it.  verify correctness of result.
+        payload = [
+            {
+                'word_id': self.word1_id,
+                'tags': ['tag1']
+            }
+        ]
+        r = self.client.post(url_for('api_wordlist_tag.add_tags',
+                                     wordlist_id=self.wordlist1_id),
+                             json=payload)
+        self.assertEqual(201, r.status_code)
+
+        r = self.client.get(url_for('api_wordlist.get_word_ids_from_wordlists',
+                                    wordlist_id=[self.wordlist1_id]))
+        self.assertEqual(200, r.status_code)
+        obj = json.loads(r.data)
+
+        control = [self.word2_id, self.word1_id]
+        test = obj['word_ids']
+        self.assertCountEqual(control, test)
+
     def test3(self):
         # correct behavior if fetching by tags with multiple list ids.
         r = self.client.get(url_for('api_wordlist.get_word_ids_from_wordlists',
