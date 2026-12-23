@@ -98,6 +98,24 @@ def __get_all_tags(cursor, wordlist_id):
     return result
 
 
+@bp.route('/echo_tags/<int:wordlist_id>')
+@js_validate_result(WORD_TAG_RESPONSE_SCHEMA)
+def echo_tags(wordlist_id):
+    # send back the tags that appeared in the URL.  experimental.
+
+    tags = request.args.getlist('tag')
+    tags = list(set(tags))
+    notags = len(tags) == 0
+
+    result = {
+        "wordlist_id": wordlist_id,
+        "tags": tags,
+        "notags": notags
+    }
+
+    return result
+
+
 @bp.route('/<int:wordlist_id>', methods=['GET'])
 def get_all_tags(wordlist_id):
     # get all the tags across all the words in the wordlist.
@@ -105,6 +123,7 @@ def get_all_tags(wordlist_id):
     # the list of tags.
 
     # if any word in the wordlist is untagged, then we will get '' in the list of tags.
+    # the 'tags' part of the request will be empty IFF the wordlist is empty.
 
     # perform the following checks:
     #
