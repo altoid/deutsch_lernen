@@ -260,8 +260,14 @@ def update_wordlist(wordlist_id):
 
 
 @js_validate_result(WORDLIST_RESPONSE_SCHEMA)
-def __get_wordlist(wordlist_id, cursor, tags=None):
-    # tags=None means get everything.  tags=[] means get the untagged words.
+def __get_wordlist(wordlist_id, cursor, tags_in_url=None):
+    # tags=None or empty means get everything.  note that we may have '' in the list of tags:  tag=a&tag=&tag=b.
+    # when that happens, fetch the untagged words.
+
+    # when the wordlist is a standard list, the tags[] for each word will be nonempty.  if the word is untagged,
+    # then the tags[] will have the empty string as its sole element.
+    #
+    # when the list is a smart list, the tags[] for each word will be empty.
 
     sql = """
     select
@@ -304,89 +310,50 @@ def __get_wordlist(wordlist_id, cursor, tags=None):
         ]
 
     else:
-        if tags is None:
-            words_sql = """
+        # not a smart list.  fetch all the words in the wordlist along with their tags.
+        # this query does not filter on tags; we will do that here.  note that if a word has multiple tags,
+        # the query will return rows that are dups except for the tags.  we will deal with that post-query as well.
+
+        sql = """
+        with wl_tags as
+        (
             select
-                m.word,
-                m.pos_name,
-                m.word_id,
-                m.attrvalue definition,
-                ifnull(m2.attrvalue, '') article,
-                ifnull(tag.tag, '') tag
-            from wordlist_word ww
-
-            left join mashup_v m
-            on   ww.word_id = m.word_id
-            and  m.attrkey = 'definition'
-
-            left join mashup_v m2
-            on   ww.word_id = m2.word_id
-            and  m2.attrkey = 'article'
-
-            left join tag 
-            on ww.wordlist_id = tag.wordlist_id 
-            and ww.word_id = tag.word_id
-
-            where ww.wordlist_id = %s
-            """
-
-            cursor.execute(words_sql, (wordlist_id,))
-            words = cursor.fetchall()
-        elif tags:   # nonempty list of tags
-            tags = set(tags)  # remove any dups
-            words = []
-
-            tagged_words_sql = """
-            select
-                m.word,
-                m.pos_name,
-                m.word_id,
-                m.attrvalue definition,
-                ifnull(m2.attrvalue, '') article,
-                tag.tag
-            from wordlist_word ww
-            left join mashup_v m
-            on   ww.word_id = m.word_id
-            and  m.attrkey = 'definition'
-            left join mashup_v m2
-            on   ww.word_id = m2.word_id
-            and  m2.attrkey = 'article'
-
-            inner join tag on ww.wordlist_id = tag.wordlist_id and ww.word_id = tag.word_id
-
-            where ww.wordlist_id = %%s
-            and tag.tag in (%(tag_args)s)
-            """ % {
-                "tag_args": common.placeholder_string(tags)
-            }
-            cursor.execute(tagged_words_sql, (wordlist_id, *tags))
-            words += cursor.fetchall()
-        else:  # tag list is empty
-            untagged_words_sql = """
-            select
-                m.word,
-                m.pos_name,
-                m.word_id,
-                m.attrvalue definition,
-                ifnull(m2.attrvalue, '') article,
-                tag.tag
-            from wordlist_word ww
-            left join mashup_v m
-            on   ww.word_id = m.word_id
-            and  m.attrkey = 'definition'
-            left join mashup_v m2
-            on   ww.word_id = m2.word_id
-            and  m2.attrkey = 'article'
-
-            left join tag on ww.wordlist_id = tag.wordlist_id and ww.word_id = tag.word_id
-
+                ww.wordlist_id,
+                ww.word_id,
+                ifnull (tag.tag, '') tag
+            from
+                wordlist_word ww
+            left join tag
+                on ww.wordlist_id = tag.wordlist_id
+                and ww.word_id = tag.word_id
             where ww.wordlist_id = %(wordlist_id)s
-            and tag.tag is null
-            """ % {
-                "wordlist_id": wordlist_id
-            }
-            cursor.execute(untagged_words_sql)
-            words = cursor.fetchall()
+        )
+        
+        select
+            wl_tags.tag,
+            m.word,
+            m.word_id,
+            m.pos_name,
+            ifnull(m2.attrvalue, '') article,
+            ifnull(m.attrvalue, '') definition
+        
+        from wl_tags
+        
+        left join mashup_v m
+        on   wl_tags.word_id = m.word_id
+        and  m.attrkey = 'definition'
+        left join mashup_v m2
+        on   wl_tags.word_id = m2.word_id
+        and  m2.attrkey = 'article'
+        """ % {
+            "wordlist_id": wordlist_id
+        }
+        cursor.execute(sql)
+        words = cursor.fetchall()
+
+        if tags_in_url:
+            tags_in_url = set(tags_in_url)  # remove dups.  may contain empty string.
+            words = list(filter(lambda x: x['tag'] in tags_in_url, words))
 
         word_data = {(r['word'], r['word_id']): {
             'article': r['article'],
@@ -399,8 +366,7 @@ def __get_wordlist(wordlist_id, cursor, tags=None):
             for r in words}
 
         for r in words:
-            if r['tag']:
-                word_data[(r['word'], r['word_id'])]['tags'].append(r['tag'])
+            word_data[(r['word'], r['word_id'])]['tags'].append(r['tag'])
 
         result['words'] = list(word_data.values())
         result['words'].sort(key=lambda x: x['word'].lower())
@@ -419,29 +385,9 @@ def __get_wordlist(wordlist_id, cursor, tags=None):
 def get_wordlist(wordlist_id):
     try:
         tags = request.args.getlist('tag')
-        if len(tags) == 0:
-            tags = None
 
         with closing(connect(**current_app.config['DSN'])) as dbh, closing(dbh.cursor(dictionary=True)) as cursor:
             result = __get_wordlist(wordlist_id, cursor, tags)
-            if result:
-                return result
-
-            return "wordlist %s not found" % wordlist_id, 404
-    except mysql.connector.errors.ProgrammingError as f:
-        # this will happen if the sqlcode is invalid.
-        # treat it as unprocessable content.
-        return str(f), 422
-    except jsonschema.ValidationError as f:
-        # responses that don't validate are a server implementation problem.
-        return str(f), 500
-
-
-@bp.route('/<int:wordlist_id>/untagged')
-def get_wordlist_untagged(wordlist_id):
-    try:
-        with closing(connect(**current_app.config['DSN'])) as dbh, closing(dbh.cursor(dictionary=True)) as cursor:
-            result = __get_wordlist(wordlist_id, cursor, tags=[])
             if result:
                 return result
 

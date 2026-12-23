@@ -656,7 +656,7 @@ class TestAPIWordlistTagStandardList(unittest.TestCase):
 
     def test_get_all_tags(self):
         r = self.client.get(url_for('api_wordlist_tag.get_all_tags',
-                                     wordlist_id=self.wordlist_id))
+                                    wordlist_id=self.wordlist_id))
         self.assertEqual(200, r.status_code)
 
         obj = json.loads(r.data)
@@ -728,6 +728,53 @@ class TestAPIWordlistTagStandardList(unittest.TestCase):
 
         self.assertCountEqual(control_dict[self.word2], test_dict[self.word2])
         self.assertCountEqual(control_dict[self.word3], test_dict[self.word3])
+
+    # 2.1. GET /api/wordlist/<int:wordlist_id>?tag=
+    def test2_1(self):
+        r = self.client.get(url_for('api_wordlist.get_wordlist',
+                                    wordlist_id=self.wordlist_id,
+                                    tag=['']))
+        self.assertEqual(200, r.status_code)
+        obj = json.loads(r.data)
+        self.assertEqual(1, len(obj['words']))
+
+        # check that the word ids in the result are what we think they are
+        control_word_ids = [self.word1_id]
+        test_word_ids = [x['word_id'] for x in obj['words']]
+        self.assertCountEqual(control_word_ids, test_word_ids)
+
+        # check that the words have the correct tags
+        test_dict = {x['word']: x['tags'] for x in obj['words']}
+        control_dict = {
+            self.word1: [''],
+        }
+
+        self.assertCountEqual(control_dict[self.word1], test_dict[self.word1])
+
+    # 2. GET /api/wordlist/<int:wordlist_id>?tag=tag2&tag=
+    def test2_2(self):
+        r = self.client.get(url_for('api_wordlist.get_wordlist',
+                                    wordlist_id=self.wordlist_id,
+                                    tag=['tag2', '']))
+        self.assertEqual(200, r.status_code)
+        obj = json.loads(r.data)
+
+        self.assertEqual(2, len(obj['words']))
+
+        # check that the word ids in the result are what we think they are
+        control_word_ids = [self.word2_id, self.word1_id]
+        test_word_ids = [x['word_id'] for x in obj['words']]
+        self.assertCountEqual(control_word_ids, test_word_ids)
+
+        # check that the words have the correct tags
+        test_dict = {x['word']: x['tags'] for x in obj['words']}
+        control_dict = {
+            self.word1: [''],
+            self.word2: ['tag2']
+        }
+
+        self.assertCountEqual(control_dict[self.word2], test_dict[self.word2])
+        self.assertCountEqual(control_dict[self.word1], test_dict[self.word1])
 
     # 3. GET /api/wordlist/<int:wordlist_id>?tag=tag2
     def test3(self):
