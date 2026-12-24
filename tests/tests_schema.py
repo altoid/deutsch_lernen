@@ -1445,11 +1445,13 @@ class Test_RELATION_RESPONSE_SCHEMA(unittest.TestCase):
                     "word": "aoeu",
                     "word_id": 234,
                     "pos_name": "aoeu",
+                    "tags": [''],
                 },
                 {
                     "word": "aoeu",
                     "word_id": 234,
                     "pos_name": "aoeu",
+                    "tags": [''],
                 }
             ],
             "notes": "do re mi",
@@ -1464,6 +1466,19 @@ class Test_RELATION_RESPONSE_SCHEMA(unittest.TestCase):
     ]
 
     invalid_docs = [
+        {
+            "relation_id": 234,
+            "words": [
+                {
+                    "word": "aoeu",
+                    "word_id": 234,
+                    "pos_name": "aoeu",
+                    "tags": [],
+                }
+            ],
+            "notes": "do re mi",
+            "description": "tag list in word must be nonempty"
+        },
         {
             "relation_id": 0,  # has to be > 0
             "words": [
@@ -2172,7 +2187,7 @@ class Test_WORDLIST_RESPONSE_SCHEMA(unittest.TestCase):
                     "definition": "it's an adjective",
                     "word": "anohteduntaheoud",
                     "pos_name": "its_a_pos",
-                    "tags": [],
+                    "tags": [''],
                     "word_id": 9185},
                    {"article": None,
                     "definition": "no it's a floor cleaner",
@@ -2184,13 +2199,13 @@ class Test_WORDLIST_RESPONSE_SCHEMA(unittest.TestCase):
                     "definition": "now it's a noun",
                     "word": "Anohteduntaheoud",
                     "pos_name": "its_a_pos",
-                    "tags": [],
+                    "tags": [''],
                     "word_id": 9187},
                    {"article": None,
                     "definition": None,  # null is OK
                     "word": "anohteduntaheoud",
                     "pos_name": "its_a_pos",
-                    "tags": [],
+                    "tags": [''],
                     "word_id": 9188},
                    {"article": None,
                     "definition": "look it's a verb",
@@ -2250,6 +2265,24 @@ class Test_WORDLIST_RESPONSE_SCHEMA(unittest.TestCase):
     ]
 
     invalid_docs = [
+        {
+            "name": "words with empty tag list not allowed",
+            "wordlist_id": 1234,
+            "list_type": "standard",
+            "words": [
+                {
+                    "word": "Iethdsenihtd",
+                    "pos_name": "its_a_pos",
+                    "word_id": 465,
+                    "article": "das",
+                    "tags": [],  # must have at list 1 item in it.
+                    "definition": "an odd noun"
+                }
+            ],
+            "citation": "where i got this",
+            "source_is_url": False,
+            "notes": "lots of stuff"
+        },
         {
             "name": "bullshit list type",
             "wordlist_id": 1,

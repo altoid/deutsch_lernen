@@ -68,7 +68,7 @@ DISPLAYABLE_WORD_SCHEMA = {
     "required": [
         "word",
         "word_id",
-        # "tags",
+        "tags",
         "pos_name"
     ],
     "additionalProperties": False,
@@ -91,7 +91,9 @@ DISPLAYABLE_WORD_SCHEMA = {
             "type": ["string", "null"]
         },
         "tags": {
+            # this will always have at least a '' in it.
             "type": "array",
+            "minItems": 1,
             "items": {
                 "type": "string"
             }

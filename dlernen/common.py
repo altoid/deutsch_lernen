@@ -123,7 +123,7 @@ def get_displayable_words(cursor, word_ids):
                 'word': r['word'],
                 'word_id': r['word_id'],
                 'pos_name': r['pos_name'],
-                'tags': []
+                'tags': ['']
             }
             for r in rows
         }
