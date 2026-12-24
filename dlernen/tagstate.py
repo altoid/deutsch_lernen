@@ -2,7 +2,8 @@ import pickle
 import base64
 import requests
 from flask import url_for
-from dlernen.api_wordlist import UNTAGGED
+
+UNTAGGED = 'untagged'
 
 
 class TagState(object):
@@ -32,8 +33,8 @@ class TagState(object):
                                  _external=True))
         obj = r.json()
         tags = obj['tags']
-        if tags:
-            tags.append(UNTAGGED)
+        # if '' in tags:
+        #     tags = [UNTAGGED if x == '' else x for x in tags]  # replace '' with UNTAGGED
         self.tags = sorted(tags)
 
         tags_set = set(tags)

@@ -4,7 +4,6 @@ import json
 
 from dlernen.tagstate import TagState
 from dlernen.dlernen_json_schema import ATTRIBUTES
-from dlernen.api_wordlist import UNTAGGED
 
 from pprint import pprint, pformat
 from collections import defaultdict
@@ -39,10 +38,7 @@ def slice_n_dice(tag_state_object, wordlist_object, nchunks):
     # this function produces a dictionary that maps each tag to a list of the words with that tag, where that list
     # has been passed through chunkify().  we'll deal with sorting the tags at rendering time.
     #
-    # if there are no tags, we return a dictionary that has the empty string as its sole key.
-    #
-    # UNTAGGED may be present in the set of tags, but it is not used as an actual tag, i.e. no such tag will appear
-    # in the database.
+    # words that have no tags will be keyed on the empty string.  words in a smart list are tagged this way.
     #
     # a wordlist object is a WORDLIST_RESPONSE_SCHEMA object, which has a list of DISPLAYABLE_WORD_SCHEMA objects.
     # each of this is a word with a list of tags for that word.  so to create our return object we have to turn this
@@ -61,11 +57,11 @@ def slice_n_dice(tag_state_object, wordlist_object, nchunks):
 
     for w in wordlist_object['words']:
         if 'tags' not in w:
-            tag_word_pairs.append((UNTAGGED, w))
+            tag_word_pairs.append(('', w))
             continue
 
         if not w['tags']:
-            tag_word_pairs.append((UNTAGGED, w))
+            tag_word_pairs.append(('', w))
             continue
 
         for t in w['tags']:

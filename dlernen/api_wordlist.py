@@ -293,6 +293,9 @@ def __get_wordlist(wordlist_id, cursor, tags_in_url=None):
     result['source_is_url'] = citation.startswith('http') if citation else False
     words = None
     if sqlcode:
+        #
+        # New rule:  all words in a smart list will be tagged with empty string ('').
+        #
         words_sql = SQL_FOR_WORDLIST_FROM_SQLCODE % sqlcode
 
         cursor.execute(words_sql)
@@ -304,7 +307,7 @@ def __get_wordlist(wordlist_id, cursor, tags_in_url=None):
                 'word': r['word'],
                 'word_id': r['word_id'],
                 'pos_name': r['pos_name'],
-                'tags': []
+                'tags': ['']
             }
             for r in rows
         ]

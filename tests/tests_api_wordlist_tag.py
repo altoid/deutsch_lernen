@@ -362,7 +362,10 @@ class TestAPIWordlistTagSmartList(unittest.TestCase):
                                     word_id=self.word1_id))
         self.assertEqual(200, r.status_code)
         obj = json.loads(r.data)
-        self.assertEqual(0, len(obj['tags']))
+
+        # words in a smart list will be tagged with empty string ('').
+        self.assertEqual(1, len(obj['tags']))
+        self.assertEqual('', obj['tags'][0])
 
     def test_bullshit_wordlist_id(self):
         r = self.client.get(url_for('api_wordlist_tag.get_tags',

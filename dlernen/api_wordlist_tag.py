@@ -19,7 +19,7 @@ bp = Blueprint('api_wordlist_tag', __name__, url_prefix='/api/wordlist/tag')
 def get_tags(wordlist_id, word_id):
     # get all the tags affixed to this word id in this wordlist.
     #
-    # NB:  if a word has no tags, then we will return '' as the tag.
+    # NB:  if a word has no tags, then we will return '' as the tag.  this will happen for words in a smart list.
 
     # perform the following checks, in this order:
     #
@@ -35,12 +35,6 @@ def get_tags(wordlist_id, word_id):
         return r.text, r.status_code
 
     metadata = r.json()
-
-    result = {
-        "wordlist_id": wordlist_id,
-        "word_id": word_id,
-        "tags": []
-    }
 
     with closing(connect(**current_app.config['DSN'])) as dbh, closing(dbh.cursor(dictionary=True)) as cursor:
         try:
@@ -61,6 +55,12 @@ def get_tags(wordlist_id, word_id):
 
             if metadata['list_type'] == 'smart':
                 # not considered an error condition.
+                result = {
+                    "wordlist_id": wordlist_id,
+                    "word_id": word_id,
+                    "tags": ['']
+                }
+
                 return result
 
             # checks complete, let's do this.
