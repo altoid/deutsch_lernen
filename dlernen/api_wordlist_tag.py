@@ -166,6 +166,8 @@ def get_all_tags(wordlist_id):
 def add_tags(wordlist_id):
     # returns a message and a status code, no object.
 
+    # schema validation guarantees that tags adhere to WORD_PATTERN.  so we won't add any bullshit tags by mistake.
+
     payload = request.get_json()
 
     # the payload is an array, possibly empty.
@@ -247,7 +249,7 @@ def delete_tag(tag):
     # delete this tag from the given wordlists, or from every wordlist if no wordlist ids are given.
     # (query parameters in URLs is an acceptable practice)
 
-    wordlist_ids = request.args.getlist('wordlist_id')
+    wordlist_ids = request.args.getlist('wordlist_id', type=int)
     with closing(connect(**current_app.config['DSN'])) as dbh, closing(dbh.cursor(dictionary=True)) as cursor:
         try:
             if wordlist_ids:

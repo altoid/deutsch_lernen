@@ -76,7 +76,7 @@ def get_metadata(wordlist_id):
 
 @bp.route('/metadata')
 def get_metadata_multiple():
-    wordlist_ids = request.args.getlist('wordlist_id')
+    wordlist_ids = request.args.getlist('wordlist_id', type=int)
     # no wordlist ids means GET ALL
 
     try:
@@ -481,7 +481,7 @@ def get_word_ids_from_wordlists():
     # returns a list of the ids of the words in the given wordlists.  returns all the word ids
     # in the dictionary if no wordlist ids are given.  the list will not have dups.
 
-    wordlist_ids = list(set(request.args.getlist('wordlist_id')))
+    wordlist_ids = list(set(request.args.getlist('wordlist_id', type=int)))
     tags = list(set(request.args.getlist('tag')))
 
     # not going to bother checking whether the wordlist_ids or tags exist.  i'm tired.

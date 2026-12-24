@@ -366,7 +366,7 @@ def get_words(quiz_key):
 
     selector = request.args.get('selector', Selector.DEFAULT)
     quiz_key_enum = current_app.extensions.get('QuizKey')
-    wordlist_ids = request.args.getlist('wordlist_id')
+    wordlist_ids = request.args.getlist('wordlist_id', type=int)
     wordlist_ids = list(set(map(int, wordlist_ids)))  # convert to int and remove dups
 
     # checks:
@@ -424,7 +424,7 @@ def get_incomplete_words(quiz_key):
 
     quiz_key_enum = current_app.extensions.get('QuizKey')
 
-    wordlist_ids = request.args.getlist('wordlist_id')
+    wordlist_ids = request.args.getlist('wordlist_id', type=int)
     wordlist_ids = list(set(map(int, wordlist_ids)))  # convert to int and remove dups
 
     # checks:

@@ -13,7 +13,7 @@ bp = Blueprint('api_words', __name__, url_prefix='/api/words')
 @bp.route('/incomplete')
 def get_incomplete_words():
     # get all of the words for which at least one attribute is not set.  we can pass these to an editing utility.
-    wordlist_ids = request.args.getlist('wordlist_id')
+    wordlist_ids = request.args.getlist('wordlist_id', type=int)
     wordlist_ids = list(set(wordlist_ids))  # remove dups
 
     with closing(connect(**current_app.config['DSN'])) as dbh, closing(dbh.cursor(dictionary=True)) as cursor:
@@ -45,7 +45,7 @@ def get_words():
 
     # NB there is no check for invalid wordlist_id.  i'm tired.
 
-    wordlist_ids = request.args.getlist('wordlist_id')
+    wordlist_ids = request.args.getlist('wordlist_id', type=int)
     tags = request.args.getlist('tag')
     with closing(connect(**current_app.config['DSN'])) as dbh, closing(dbh.cursor(dictionary=True)) as cursor:
         if wordlist_ids and tags:
