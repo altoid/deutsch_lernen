@@ -76,12 +76,12 @@ Wordlist:  {{ wordlist.name }}
                                 <input type="checkbox"
                                        name="tag"
                                        value="{{ t[0] }}" checked>
-                                {{ t[0] }}
+                                {{ t[0] if t[0] else '(no tag)' }}
                                 {% else %}
                                 <input type="checkbox"
                                        name="tag"
                                        value="{{ t[0] }}">
-                                {{ t[0] }}
+                                {{ t[0] if t[0] else '(no tag)' }}
                                 {% endif %}
                             </td>
                         </tr>
@@ -100,7 +100,7 @@ Wordlist:  {{ wordlist.name }}
         {% if selected_tags %}
         {% for t in selected_tags %}
         <tr>
-            <th colspan="{{ nchunks }}">{{ t }}</th>
+            <th colspan="{{ nchunks }}">{{ t if t else '(no tag)' }}</th>
         </tr>
         {{ render_chunked_list(tags_to_words[t]) }}
         {% endfor %}

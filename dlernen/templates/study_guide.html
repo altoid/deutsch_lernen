@@ -50,12 +50,12 @@ this doesn't use serialized_tag_state, but base.html does, so s.t.s. must be pas
         {% for t in tags %}
         {% if tags_to_words[t]|length == 1 %}
         <tr>
-            <td class="study_guide_tag" rowspan="{{ tags_to_words[t]|length }}">{{ t }}</td>
+            <td class="study_guide_tag" rowspan="{{ tags_to_words[t]|length }}">{{ t if t else '(no tag)' }}</td>
             {{ render_word("study_guide_single", tags_to_words[t][0]) }}
         </tr>
         {% else %}
         <tr>
-            <td class="study_guide_tag" rowspan="{{ tags_to_words[t]|length }}">{{ t }}</td>
+            <td class="study_guide_tag" rowspan="{{ tags_to_words[t]|length }}">{{ t if t else '(no tag)' }}</td>
             {{ render_word("study_guide_top", tags_to_words[t][0]) }}
         </tr>
         {% for w in tags_to_words[t][1:-1] %}

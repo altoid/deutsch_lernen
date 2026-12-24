@@ -3,8 +3,6 @@ import base64
 import requests
 from flask import url_for
 
-UNTAGGED = 'untagged'
-
 
 class TagState(object):
     def __init__(self, wordlist_id):
@@ -33,8 +31,6 @@ class TagState(object):
                                  _external=True))
         obj = r.json()
         tags = obj['tags']
-        # if '' in tags:
-        #     tags = [UNTAGGED if x == '' else x for x in tags]  # replace '' with UNTAGGED
         self.tags = sorted(tags)
 
         tags_set = set(tags)
