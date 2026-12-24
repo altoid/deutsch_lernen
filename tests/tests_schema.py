@@ -77,6 +77,12 @@ class Test_MEMBER_WORDLIST_RESPONSE_SCHEMA(unittest.TestCase):
                     "tags": ["one", "two", "three", "fart"]
                 },
                 {
+                    "name": "empty string tag is ok",
+                    "wordlist_id": 234,
+                    "list_type": "standard",
+                    "tags": [""]
+                },
+                {
                     "name": "eek",
                     "wordlist_id": 234,
                     "list_type": "smart",
@@ -209,17 +215,6 @@ class Test_MEMBER_WORDLIST_RESPONSE_SCHEMA(unittest.TestCase):
                     "wordlist_id": 234,
                     "list_type": "garbage",
                     "tags": ["one", "two", "three", "fart"]
-                },
-            ]
-        },
-        {
-            "word_id": 12311,
-            "member_wordlists": [
-                {
-                    "name": "aoeu",
-                    "wordlist_id": 234,
-                    "list_type": "standard",
-                    "tags": ["no spaces allowed"]
                 },
             ]
         },

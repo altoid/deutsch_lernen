@@ -1024,8 +1024,7 @@ MEMBER_WORDLIST_RESPONSE_SCHEMA = {
                     "tags": {
                         "type": "array",
                         "items": {
-                            "type": "string",
-                            "pattern": ID_PATTERN
+                            "type": "string"
                         }
                     }
                 }
