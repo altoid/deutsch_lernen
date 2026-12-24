@@ -68,28 +68,6 @@ this doesn't use serialized_tag_state, but base.html does, so s.t.s. must be pas
         </tr>
         {% endif %}
         {% endfor %}
-        {% if untagged_words|length %}
-
-        {% if untagged_words|length == 1 %}
-        <tr>
-            <td class="study_guide_tag" rowspan="{{ untagged_words|length }}">(no tag)</td>
-            {{ render_word("study_guide_single", untagged_words[0]) }}
-        </tr>
-        {% else %}
-        <tr>
-            <td class="study_guide_tag" rowspan="{{ untagged_words|length }}">(no tag)</td>
-            {{ render_word("study_guide_top", untagged_words[0]) }}
-        </tr>
-        {% for w in untagged_words[1:-1] %}
-        <tr>
-            {{ render_word("study_guide_middle", w) }}
-        </tr>
-        {% endfor %}
-        <tr>
-            {{ render_word("study_guide_bottom", untagged_words[-1]) }}
-        </tr>
-        {% endif %}
-        {% endif %}
     </table>
 </div>
 {% endblock %}

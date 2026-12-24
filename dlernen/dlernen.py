@@ -1163,7 +1163,6 @@ def study_guide(wordlist_id):
     # tags that appears in the wordlist.
 
     tags_to_words = {}
-    untagged_words = list(filter(lambda x: not x['tags'], wordlist_obj['words']))
     for word in wordlist_obj['words']:
         for t in word['tags']:
             if t not in tags_to_words:
@@ -1171,14 +1170,12 @@ def study_guide(wordlist_id):
             tags_to_words[t].append(word)
 
     # sort everything
-    untagged_words = sorted(untagged_words, key=lambda x: x['word'].casefold())
     tags = sorted(tags_to_words.keys())
     tags_to_words = {t: sorted(tags_to_words[t], key=lambda x: x['word'].casefold()) for t in tags}
 
     return render_template("study_guide.html",
                            tags=tags,
                            tag_state=tag_state,
-                           untagged_words=untagged_words,
                            tags_to_words=tags_to_words,
                            wordlist=wordlist_obj)
 

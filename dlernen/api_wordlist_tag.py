@@ -122,8 +122,8 @@ def get_all_tags(wordlist_id):
     # the response will not indicate with tags go with which word.  it contains just the wordlist id and
     # the list of tags.
 
-    # if any word in the wordlist is untagged, then we will get '' in the list of tags.
-    # the 'tags' part of the request will be empty IFF the wordlist is empty.
+    # every word in the list that has not been manually tagged will be tagged with ''.  this is also true of smart
+    # lists.
 
     # perform the following checks:
     #
