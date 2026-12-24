@@ -1170,7 +1170,7 @@ def study_guide(wordlist_id):
             tags_to_words[t].append(word)
 
     # sort everything
-    tags = sorted(tags_to_words.keys())
+    tags = sorted(tags_to_words.keys(), key=lambda x: (x == '', x))  # sort so that '' is last
     tags_to_words = {t: sorted(tags_to_words[t], key=lambda x: x['word'].casefold()) for t in tags}
 
     return render_template("study_guide.html",

@@ -31,7 +31,7 @@ class TagState(object):
                                  _external=True))
         obj = r.json()
         tags = obj['tags']
-        self.tags = sorted(tags)
+        self.tags = sorted(tags, key=lambda x: (x == '', x))  # sort so that '' is last
 
         tags_set = set(tags)
         keys_to_remove = current_tags - tags_set
@@ -49,7 +49,7 @@ class TagState(object):
         self.list_type = obj['list_type']
 
     def tag_state(self):
-        # returns tuple of (<tag>, state), for rendering, in sorted order
+        # returns list of (<tag>, state) tuples, sorted on tag for rendering
         states = [self.tags_to_states[k] for k in self.tags]
         return list(zip(self.tags, states))
 
