@@ -62,7 +62,7 @@ word id.
                 <a href="{{ url_for('dlernen.wordlist', wordlist_id=wl.wordlist_id) }}">
                     {{ wl.name }}
                 </a>
-                {% if wl.tags %}
+                {% if wl.tags and wl.tags[0] %}
                 (tags: {{ ', '.join(wl.tags) }})
                 {% endif %}
             </td>
