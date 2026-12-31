@@ -692,6 +692,10 @@ QUIZ_RESPONSE_SCHEMA = {
         ATTRIBUTES
     ],
     "properties": {
+        "article": {  # not a required property
+            "type": "string",
+            "pattern": WORD_PATTERN
+        },
         "word": {
             "type": "string",
             "pattern": WORD_PATTERN
