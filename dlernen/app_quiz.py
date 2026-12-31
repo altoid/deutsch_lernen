@@ -66,6 +66,9 @@ def quiz(quiz_key, wordlist_id, tags, selector):
         return r.text, r.status_code
 
     words_to_test = r.json()
+    if quiz_key == 'irregular_verbs':
+        words_to_test = [x for x in words_to_test if ('irregular_verb' in x and x['irregular_verb'])]
+
     if not words_to_test:
         print("es gibt keine Welten mehr zu erobern")
         return "OK", 200
