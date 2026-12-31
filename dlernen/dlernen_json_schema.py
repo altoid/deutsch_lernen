@@ -696,6 +696,9 @@ QUIZ_RESPONSE_SCHEMA = {
             "type": "string",
             "pattern": WORD_PATTERN
         },
+        "irregular_verb": {  # not a required property
+            "type": "boolean"
+        },
         "word": {
             "type": "string",
             "pattern": WORD_PATTERN

@@ -181,6 +181,19 @@ def __complete_and_incomplete_candidates_in_wordlists(cursor, quiz_key, wordlist
     return complete_candidates, incomplete_candidates
 
 
+def __get_irregular_verb_word_ids(cursor):
+    # from complete_candidates, filter out the word_ids for irregular verbs and return those word_ids as a set.
+
+    # TODO load this set of word_ids into memory once at startup, not every damn time.
+    sql = """
+    select word_id
+    from urm_verb_v
+    """
+    cursor.execute(sql)
+    rows = cursor.fetchall()
+    return {r['word_id'] for r in rows}
+
+
 def __get_rows_for_candidates(cursor, candidate_word_ids, quiz_id, selector=Selector.DEFAULT):
     if not candidate_word_ids:
         return []
@@ -318,7 +331,7 @@ def __get_articles_for_word_ids(cursor, quiz_id, word_ids):
 
 
 @js_validate_result(ARRAY_QUIZ_RESPONSE_SCHEMA)
-def __build_results(quiz_key, rows, word_ids_to_articles):
+def __build_results(cursor, quiz_key, rows, word_ids_to_articles):
     # get the unique word ids in the order in which they appear in the query result.
     word_ids_in_order = []
     word_ids_seen = set()
@@ -352,9 +365,14 @@ def __build_results(quiz_key, rows, word_ids_to_articles):
         for x in word_ids_in_order
     ]
 
+    irregular_verb_word_ids = __get_irregular_verb_word_ids(cursor)
+
     for r in results:
         if r['word_id'] in word_ids_to_articles:
             r['article'] = word_ids_to_articles[r['word_id']]
+
+        if r['word_id'] in irregular_verb_word_ids:
+            r['irregular_verb'] = True
 
     return results
 
@@ -412,7 +430,7 @@ def get_words(quiz_key):
         rows = __get_rows_for_candidates(cursor, complete_candidates, quiz_id, selector)
         word_ids_to_articles = __get_articles_for_word_ids(cursor, quiz_id, complete_candidates)
 
-        results = __build_results(quiz_key, rows, word_ids_to_articles)
+        results = __build_results(cursor, quiz_key, rows, word_ids_to_articles)
 
         return results
 
@@ -457,7 +475,7 @@ def get_incomplete_words(quiz_key):
         rows = __get_rows_for_candidates(cursor, incomplete_candidates, quiz_id)
         word_ids_to_articles = __get_articles_for_word_ids(cursor, quiz_id, incomplete_candidates)
 
-        results = __build_results(quiz_key, rows, word_ids_to_articles)
+        results = __build_results(cursor, quiz_key, rows, word_ids_to_articles)
 
         return results
 
@@ -533,8 +551,7 @@ def get_words_in_wordlist(quiz_key, wordlist_id):
 
         rows = __get_rows_for_candidates(cursor, complete_candidates, quiz_id, selector)
         word_ids_to_articles = __get_articles_for_word_ids(cursor, quiz_id, complete_candidates)
-
-        results = __build_results(quiz_key, rows, word_ids_to_articles)
+        results = __build_results(cursor, quiz_key, rows, word_ids_to_articles)
 
         return results
 
@@ -588,7 +605,7 @@ def get_single_word(quiz_key, word_id):
         rows = __get_rows_for_candidates(cursor, complete_candidates, quiz_id)
         word_ids_to_articles = __get_articles_for_word_ids(cursor, quiz_id, complete_candidates)
 
-        results = __build_results(quiz_key, rows, word_ids_to_articles)
+        results = __build_results(cursor, quiz_key, rows, word_ids_to_articles)
 
         return results[0]
 
